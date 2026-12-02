@@ -9,7 +9,7 @@
 import { useCallback, useMemo, useState } from "react"
 import type { FormEvent } from "react"
 import { ArrowLeft, Brain, ListOrdered, MapPin, Pencil, Play, Printer, Route as RouteIcon, Send, Sparkles, Truck } from "lucide-react"
-import { Link, useParams, useSearchParams } from "react-router-dom"
+import { Link, useParams } from "react-router-dom"
 
 import { crews, dispatches, occurrences, units, vehicles } from "@/api/endpoints"
 import { translateMessage } from "@/api/messages"
@@ -45,7 +45,6 @@ import { stationsOf } from "@/lib/geo"
 
 export default function OcorrenciaDetalhe() {
   const { id = "" } = useParams()
-  const [searchParams] = useSearchParams()
   const [dispatching, setDispatching] = useState(false)
   const [editing, setEditing] = useState(false)
   const [theater, setTheater] = useState(false)
@@ -248,7 +247,6 @@ export default function OcorrenciaDetalhe() {
             theater={theater}
             onTheaterToggle={() => setTheater((current) => !current)}
             simulationRequest={replayRequest}
-            presentationStep={searchParams.get('presentation')}
             routeSegments={displayedRoute?.segments}
             routeFeatures={displayedRoute?.route_features}
             destinationPoint={toNumber(occurrence.latitude) !== null && toNumber(occurrence.longitude) !== null ? { latitude: Number(occurrence.latitude), longitude: Number(occurrence.longitude) } : undefined}

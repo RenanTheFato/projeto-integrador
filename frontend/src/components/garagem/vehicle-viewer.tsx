@@ -11,7 +11,6 @@ interface Props {
   model: VehicleModelOptions
   comparison?: VehicleModelOptions
   onThumbnail: (type: VehicleType, url: string) => void
-  presentation?: boolean
 }
 const inspections: { key: keyof Inspection; label: string; animated?: boolean }[] = [
   { key: "signals", label: "Giroflex", animated: true }, { key: "headlights", label: "Faróis" },
@@ -21,10 +20,10 @@ const inspections: { key: keyof Inspection; label: string; animated?: boolean }[
 ]
 const measure = (value: number) => value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-export default function VehicleViewer({ model, comparison, onThumbnail, presentation = false }: Props) {
+export default function VehicleViewer({ model, comparison, onThumbnail }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const runtime = useRef<VehicleViewerRuntime | null>(null)
-  const [inspection, setInspection] = useState<Inspection>({ ...DEFAULT_INSPECTION, rotate: presentation })
+  const [inspection, setInspection] = useState<Inspection>({ ...DEFAULT_INSPECTION })
   const [view, setView] = useState<VehicleView>("3/4")
   const [part, setPart] = useState("")
   const [parts, setParts] = useState<string[]>([])
@@ -49,15 +48,7 @@ export default function VehicleViewer({ model, comparison, onThumbnail, presenta
   }, [onThumbnail])
   useEffect(() => { runtime.current?.setModels(model, comparison) }, [model, comparison])
   useEffect(() => { runtime.current?.setInspection(inspection) }, [inspection])
-  useEffect(() => {
-    if (!presentation) return
-    const listener = (event: Event) => {
-      const detail = (event as CustomEvent<{ step: string; paused: boolean }>).detail
-      setInspection((value) => ({ ...value, rotate: detail.step === "garage" && !detail.paused }))
-    }
-    window.addEventListener("zeno:presentation", listener)
-    return () => window.removeEventListener("zeno:presentation", listener)
-  }, [presentation])
+
 
   function selectView(next: VehicleView) { setView(next); runtime.current?.setView(next) }
   async function download() {

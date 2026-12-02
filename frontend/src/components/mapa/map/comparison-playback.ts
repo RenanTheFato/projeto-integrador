@@ -177,7 +177,7 @@ export function startComparisonPlayback(
     rows.append(row)
     return { row, rank, value, progress }
   })
-  wrap.append(rows)
+  hud.append(rows)
   const note = document.createElement('p')
   note.className = 'comparison-note'
   note.textContent = `${identical ? 'A IA e o padrão escolheram a mesma rota. ' : ''}Tempos estimados por trecho · Reprodução acelerada. Não representa posições em tempo real.`
@@ -351,10 +351,10 @@ export function startComparisonPlayback(
     vehicles.forEach((vehicle) => { bounds.extend(vehicle.position); bounds.extend(vehicle.ahead) })
     const width = map.getContainer().clientWidth
     const height = map.getContainer().clientHeight
-    const padding = { top: Math.min(55, height * 0.12), bottom: Math.min(hud.offsetHeight + 30, height * 0.45), left: Math.min(70, width * 0.12), right: Math.min(70, width * 0.12) }
+    const padding = { top: Math.min(55, height * 0.12), bottom: Math.min(35, height * 0.12), left: Math.min(70, width * 0.12), right: Math.min(70, width * 0.12) }
     const fitted = map.cameraForBounds(bounds, { padding, maxZoom: 17, bearing: 0 })
     const fittedZoom = (fitted?.zoom ?? 17) + (split ? Math.log2(wrap.clientWidth / Math.max(1, width)) : 0)
-    const desiredSplit = permitSplit && cameraMode === 'chase' && !reducedMotion && nextCameraLayout(split, fittedZoom)
+    const desiredSplit = wrap.clientWidth >= 900 && permitSplit && cameraMode === 'chase' && !reducedMotion && nextCameraLayout(split, fittedZoom)
     let layoutChanged = false
     if (desiredSplit !== split && (timestamp - lastLayoutChange > 1800 || (desiredSplit && fittedZoom < 15))) {
       split = desiredSplit
@@ -492,7 +492,7 @@ export function startComparisonPlayback(
     const height = map.getContainer().clientHeight
     const width = map.getContainer().clientWidth
     map.fitBounds(bounds, {
-      padding: { top: 35, bottom: Math.min(hud.offsetHeight + 30, height * 0.45), left: Math.min(50, width * 0.12), right: Math.min(50, width * 0.12) },
+      padding: { top: 35, bottom: Math.min(35, height * 0.12), left: Math.min(50, width * 0.12), right: Math.min(50, width * 0.12) },
       maxZoom: 16, pitch: 0, bearing: 0, duration: 0,
     })
   }

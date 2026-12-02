@@ -291,7 +291,7 @@ export default function Rotas() {
         </form>
       </Panel>
 
-      <div className={theater ? "flex flex-col gap-5" : "grid items-start gap-5 xl:grid-cols-[minmax(0,2.1fr)_minmax(310px,1fr)]"}>
+      <div className={theater ? "flex flex-col gap-5" : "grid items-start gap-5 2xl:grid-cols-[minmax(0,2.1fr)_minmax(310px,1fr)]"}>
         <Panel
           title="Mapa de deslocamento"
           className="route-map-panel"

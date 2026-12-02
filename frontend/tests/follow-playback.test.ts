@@ -58,7 +58,6 @@ function harness(reduced = false) {
     followBearing: ref(null), followCameraBearing: ref(null), followFrameTime: ref(null),
     followElapsed: ref(0), followPausedRef, pauseFollow,
     followProgressRef: ref({ value: 0 }), followDistanceRef: ref({ textContent: "" }),
-    presentationStep: null, presentationPaused: ref(false),
     seekFollow: ref(null), refreshFollow: ref(null), followCameraRef: ref('top'), followSpeedRef: ref(1), ghostRef: ref(false), comparisonMetricsRef: ref({ coords: [] }),
     followSpeedReadoutRef: ref(null), followLimitRef: ref(null), followClockRef: ref(null), followSliderRef: ref(null), followAlertRef: ref(null),
     metricsRef: ref({ current: null, coords: [[0, 0], [1, 1]], totalMeters: 1000, totalSeconds: 100, followDurationMs: 10000, distanceAtSeconds: (seconds: number) => seconds * 10, speedAtSeconds: () => 36, pointAtDist: (meters: number) => [meters, meters] }),
@@ -144,7 +143,7 @@ test("ending follow during the camera entrance stops movement and releases callb
 })
 
 
-test("a new Waze drive overrides the old overhead view and keeps the truck above its controls", () => {
+test("a new Waze drive uses the road viewport without reserving space for docked controls", () => {
   const h = harness()
   h.finishCamera()
   h.tick(0)
@@ -152,14 +151,14 @@ test("a new Waze drive overrides the old overhead view and keeps the truck above
   const camera = h.map.lastJump
   assert.ok(camera, "the follow loop should update the map camera")
   assert.ok(camera.pitch > 20, "the navigation view must tilt toward the road")
-  assert.ok(camera.padding.bottom >= 230, "the vehicle must stay above the bottom playback controls")
+  assert.equal(camera.padding.bottom, 40, "docked controls must not consume the map viewport")
   const start = camera.center
   h.tick(200)
   assert.notDeepEqual(h.map.lastJump?.center, start, "the camera must track the travelling vehicle")
   const paddingChanges = h.map.paddingChanges
   h.tick(300)
   h.tick(400)
-  assert.equal(h.map.paddingChanges, paddingChanges, "HUD padding is only recalculated on layout changes")
+  assert.equal(h.map.paddingChanges, paddingChanges, "unchanged camera padding is not reapplied each frame")
   h.stop()
 })
 

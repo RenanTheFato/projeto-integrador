@@ -60,16 +60,7 @@ export default function CoverageMap({ areas, stations, points, targetMinutes, wa
   const [gapCount, setGapCount] = useState<number | null>(null)
   const dragTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
 
-  useEffect(() => {
-    const presentation = (event: Event) => {
-      const detail = (event as CustomEvent<{ step: string; paused: boolean }>).detail
-      if (detail?.step !== "coverage") return
-      setPlaying(!detail.paused)
-      if (!detail.paused) { elapsed.current = 0; setMinute(0) }
-    }
-    window.addEventListener("zeno:presentation", presentation)
-    return () => window.removeEventListener("zeno:presentation", presentation)
-  }, [])
+
 
   useEffect(() => { pickRef.current = onPick }, [onPick])
   useEffect(() => { moveRef.current = onMoveStation }, [onMoveStation])

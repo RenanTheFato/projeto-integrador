@@ -1,0 +1,33 @@
+/* Toolbar, cartography and playback each own a row. No control covers a route. */
+.route-workspace { display:grid; grid-template-columns:minmax(0,1fr); overflow:hidden; }
+.route-workspace > * { min-width:0; grid-column:1 / -1; }
+.route-workspace > .top-controls { position:relative; inset:auto; grid-row:1; }
+.route-workspace > .map { position:relative; inset:auto; grid-row:2; width:100%; }
+.route-workspace > .map-route-caption,
+.route-workspace > .map-hint { position:static; transform:none; grid-row:3; width:auto; max-width:none; margin:0; border:0; border-top:1px solid var(--map-line); box-shadow:none; justify-content:flex-start; padding:10px 12px; }
+.route-workspace > .route-alternatives { grid-row:4; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:1px; background:var(--color-line); border-top:1px solid var(--color-line); }
+.route-alternatives .route-alternative { position:static; width:100%; max-width:none; box-shadow:none; min-height:64px; padding:12px; border:0; border-left:3px solid var(--color-accent); }
+.route-alternatives .route-alternative--standard { border-left-color:var(--color-warn); }
+.route-alternatives .route-alternative--critical { border-left-color:var(--color-alert); }
+.route-alternatives .route-alternative:hover, .route-alternatives .route-alternative:focus-visible { background:var(--color-surface-muted); }
+.route-workspace > .follow-hud,
+.route-workspace > .comparison-hud { position:static; grid-row:5; margin:0; max-width:100%; box-shadow:none; border:0; border-top:2px solid var(--color-accent); }
+.route-workspace .comparison-tower { position:static; width:auto; display:grid; grid-template-columns:repeat(var(--comparison-count),minmax(0,1fr)); border:0; border-bottom:1px solid var(--map-line); }
+.route-workspace .comparison-tower .comparison-participant + .comparison-participant { border-top:0; }
+.route-workspace .simulation-ghost, .route-workspace .simulation-tools { padding:8px 12px; flex-wrap:wrap; }
+.route-workspace .simulation-ghost input { flex-shrink:0; }
+.route-workspace .simulation-camera { max-width:100%; }
+.route-workspace.map-following:not(:fullscreen), .route-workspace.map-comparison-split:not(:fullscreen) { min-height:0; }
+.route-workspace.map-comparison-split { grid-template-columns:repeat(var(--comparison-count),minmax(0,1fr)); }
+.route-workspace.map-comparison-split > .map { grid-column:1; width:100%; height:clamp(340px,60vh,640px); }
+.route-workspace.map-comparison-split > .comparison-panes { position:relative; inset:auto; grid-column:2 / -1; grid-row:2; display:grid; grid-template-columns:repeat(calc(var(--comparison-count) - 1),minmax(0,1fr)); grid-template-rows:none; }
+.route-workspace > .comparison-primary-label { grid-column:1; grid-row:2; position:relative; inset:auto; align-self:start; justify-self:start; margin:12px; }
+.route-workspace > .map-context-warning { position:static; grid-row:6; margin:0; border-top:1px solid var(--map-line); }
+.route-workspace:fullscreen { overflow-y:auto; display:grid; height:100dvh; align-content:start; }
+.route-workspace:fullscreen > .map { height:60dvh; min-height:280px; max-height:none; }
+@container (max-width:620px) {
+  .route-workspace .comparison-tower { grid-template-columns:1fr; }
+  .route-workspace .simulation-timeline { grid-template-columns:minmax(0,1fr); }
+  .route-workspace .follow-actions, .route-workspace .comparison-actions { margin-left:0; }
+  .route-workspace .comparison-participant > span { font-size:11px; }
+}

@@ -53,15 +53,15 @@ export default function Garagem() {
         fleetReady={!!fleet.data} count={matching.length} comparisonType={comparisonType} comparison={comparison}
         setComparisonType={setComparisonType} selectVehicle={(id) => setSelection({ type, id })} onThumbnail={onThumbnail}
         onSaved={(updated) => fleet.setData((fleet.data ?? []).map((item) => item.id === updated.id ? updated : item))}
-        presentation={params.get("presentation") === "garage"} />
+        />
     </div>
   </Page>
 }
 
-function GarageSelection({ type, vehicle, matching, fleetReady, count, comparisonType, comparison, setComparisonType, selectVehicle, onThumbnail, onSaved, presentation }: {
+function GarageSelection({ type, vehicle, matching, fleetReady, count, comparisonType, comparison, setComparisonType, selectVehicle, onThumbnail, onSaved }: {
   type: VehicleType; vehicle?: Vehicle; matching: Vehicle[]; fleetReady: boolean; count: number
   comparisonType: VehicleType | ""; comparison?: Vehicle; setComparisonType: (value: VehicleType | "") => void
-  selectVehicle: (id: string) => void; onThumbnail: (type: VehicleType, url: string) => void; onSaved: (vehicle: Vehicle) => void; presentation: boolean
+  selectVehicle: (id: string) => void; onThumbnail: (type: VehicleType, url: string) => void; onSaved: (vehicle: Vehicle) => void
 }) {
   const [appearance, setAppearance] = useState<VehicleAppearance>(() => ({ ...DEFAULT_VEHICLE_APPEARANCE, ...vehicle?.appearance }))
   const [prefix, setPrefix] = useState(vehicle?.prefix ?? type)
@@ -74,7 +74,7 @@ function GarageSelection({ type, vehicle, matching, fleetReady, count, compariso
   function change(next: Partial<VehicleAppearance>) { setAppearance((value) => ({ ...value, ...next })); setSaved(false); setRestored(false) }
   async function persist() { if (!vehicle) return; const updated = await save.run(undefined); if (updated) { onSaved(updated); setSaved(true); setRestored(false) } }
   return <>
-    <VehicleViewer model={model} comparison={comparisonModel} onThumbnail={onThumbnail} presentation={presentation} />
+    <VehicleViewer model={model} comparison={comparisonModel} onThumbnail={onThumbnail} />
     <aside className="garage-details" aria-label="Ficha e aparência da viatura">
       <section>
         <div className="garage-section-title"><h2>Ficha da viatura</h2><span>{type}</span></div>

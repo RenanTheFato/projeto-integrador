@@ -46,15 +46,9 @@
 .op-replay p { font-size:12px; color:var(--color-ink-muted) }
 .op-replay [data-replay-current] { background:var(--color-accent-soft); outline:1px solid var(--color-accent); padding-left:8px }
 .op-replay [data-replay-future] { opacity:.45 }
-.op-tour { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:12px; padding:12px 16px; border:1px solid var(--color-line); box-shadow:0 5px 22px #0002; background:var(--color-surface); color:var(--color-ink); max-width:calc(100vw - 24px); font-size:13px }
-.op-tour p { margin:0; min-width:0 }
-.op-tour strong,.op-tour small { display:block }
-.op-tour button { border:1px solid var(--color-line); padding:6px 9px; white-space:nowrap }
-.op-tour-launch { position:fixed; z-index:35; right:16px; bottom:12px; border:1px solid var(--color-line); padding:6px 10px; background:var(--color-surface); color:var(--color-ink-muted); font-size:11px; box-shadow:0 1px 5px #0001 }
-.op-tour-launch:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px }
 .op-critical-banner { animation:op-banner-enter 220ms ease-out,op-critical-border 2s ease-in-out infinite }
 .op-critical-banner time { display:block; font-variant-numeric:tabular-nums; font-size:11px; color:var(--color-ink-muted) }
-.op-stages :focus-visible,.op-island :focus-visible,.op-map-layers :focus-visible,.op-map-clock :focus-visible,.op-replay :focus-visible,.op-tour :focus-visible { outline:2px solid var(--color-accent); outline-offset:3px }
+.op-stages :focus-visible,.op-island :focus-visible,.op-map-layers :focus-visible,.op-map-clock :focus-visible,.op-replay :focus-visible { outline:2px solid var(--color-accent); outline-offset:3px }
 @keyframes op-breathe { 50% { transform:scale(1.03) } }
 @keyframes op-new-row { from { background:var(--color-accent-soft) } to { background:transparent } }
 @keyframes op-drop { from { transform:scale(1.4); opacity:.1 } to { transform:scale(1); opacity:1 } }
@@ -64,4 +58,4 @@
 @keyframes op-critical-border { 50% { box-shadow:0 0 0 2px color-mix(in srgb,var(--color-alert) 15%,transparent) } }
 html[data-op-hidden] .op-new-call,html[data-op-hidden] .op-incident-arrival,html[data-op-hidden] .op-incident-arrival::after,html[data-op-hidden] .op-island-body,html[data-op-hidden] .op-critical-banner { animation-play-state:paused }
 @media(prefers-reduced-motion:reduce) { .op-stage-track i { transition:none } .op-new-call,.op-island-body,.op-incident-arrival,.op-incident-arrival::after,.op-cluster-child,.op-critical-banner { animation:none } }
-@media(max-width:767px) { .op-island { display:none } .op-stages ol { grid-template-columns:repeat(3,minmax(0,1fr)) } .op-tour { flex-wrap:wrap; justify-content:center } .op-map-layers { width:170px } }
+@media(max-width:767px) { .op-island { display:none } .op-stages ol { grid-template-columns:repeat(3,minmax(0,1fr)) } .op-map-layers { width:170px } }

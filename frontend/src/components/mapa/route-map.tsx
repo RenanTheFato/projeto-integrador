@@ -47,6 +47,7 @@ import { cn } from "@/lib/utils"
 
 import "./mapa.css"
 import "./simulation.css"
+import "./route-workspace.css"
 
 /** Taubaté's centre, used until there is a route or a coverage rectangle. */
 const FALLBACK_CENTER: LngLat = [-45.5551, -23.0264]
@@ -82,7 +83,7 @@ export interface RouteMapProps {
   critical?: [number, number][] | null
   originLabel?: string
   destinationLabel?: string
-  /** Tailwind height/width for the frame; the map fills it absolutely. */
+  /** Tailwind dimensions for the cartography; controls occupy separate rows. */
   className?: string
   emptyMessage?: string
   /**
@@ -148,7 +149,6 @@ export interface RouteMapProps {
   occurrenceNature?: OccurrenceNature
   occurrencePriority?: OccurrencePriority
   vehicleVisual?: Pick<Vehicle, 'type' | 'prefix' | 'appearance'> & { unit_acronym?: string }
-  presentationStep?: string | null
 }
 
 /**
@@ -238,7 +238,7 @@ export default function RouteMap({
   livePosition,
   routeFeatures,
   destinationPoint,
-  onAlternativeSelect, occurrenceNature, occurrencePriority, vehicleVisual, presentationStep,
+  onAlternativeSelect, occurrenceNature, occurrencePriority, vehicleVisual,
 }: RouteMapProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -278,7 +278,6 @@ export default function RouteMap({
   const followCameraRef = useRef(followCamera)
 
   const cancelComparison = useRef<(() => void) | null>(null)
-  const presentationPaused = useRef(false)
 
   const [mapMode, setMapMode] = useState<"2d" | "3d">("2d")
   const [camMode, setCamMode] = useState<CamMode>("free")
@@ -338,6 +337,10 @@ export default function RouteMap({
 
   const selectStationRef = useRef(onStationSelect)
   useEffect(() => { selectStationRef.current = onStationSelect }, [onStationSelect])
+
+  const alternativeSelectRef = useRef(onAlternativeSelect)
+  useEffect(() => { alternativeSelectRef.current = onAlternativeSelect }, [onAlternativeSelect])
+  const canSelectAlternative = Boolean(onAlternativeSelect)
 
   const hasRoute = coords.length > 1
   const interactive = Boolean(onPick)
@@ -587,13 +590,13 @@ export default function RouteMap({
 
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !ready || playback !== 'idle' || !onAlternativeSelect) return
+    if (!map || !ready || playback !== 'idle' || !canSelectAlternative) return
     return addAlternativeMarkers(map, [
       { kind: 'ai', label: 'IA', metrics },
       { kind: 'standard', label: 'Padrão', metrics: comparisonMetrics },
       { kind: 'critical', label: 'Crítico', metrics: measureRoute(criticalCoords, criticalSegments, comparisonSimulationTimes?.criticalSeconds) },
-    ], onAlternativeSelect)
-  }, [ready, playback, metrics, comparisonMetrics, criticalCoords, criticalSegments, comparisonSimulationTimes?.criticalSeconds, onAlternativeSelect])
+    ], (kind) => alternativeSelectRef.current?.(kind))
+  }, [ready, playback, metrics, comparisonMetrics, criticalCoords, criticalSegments, comparisonSimulationTimes?.criticalSeconds, canSelectAlternative])
 
   useEffect(() => {
     const map = mapRef.current
@@ -716,6 +719,7 @@ export default function RouteMap({
 
     const observer = new ResizeObserver(() => mapRef.current?.resize())
     observer.observe(wrap)
+    if (containerRef.current) observer.observe(containerRef.current)
     return () => observer.disconnect()
   }, [showMap])
 
@@ -790,7 +794,6 @@ export default function RouteMap({
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)")
     let reducedMotion = motionPreference.matches
     followPausedRef.current = reducedMotion
-    if (presentationStep) followPausedRef.current = reducedMotion || presentationPaused.current
     setFollowPaused(followPausedRef.current)
 
     disableFreeCamera(map)
@@ -820,8 +823,6 @@ export default function RouteMap({
     followFrameTime.current = null
 
     let cancelled = false
-    let hudPadding = 0
-    let lastHudMeasure = -Infinity
     let appliedPadding = -1
     let slowFrames = 0
     let lightweightBuildings = false
@@ -1026,17 +1027,8 @@ export default function RouteMap({
           }
           if (!lightweightBuildings) setBuildingOcclusion(map, position)
           const camera = followCameraRef.current
-          // The replay controls cover the lower map. Keep the truck in the
-          // unobstructed viewport instead of hiding it behind the HUD.
-          if (scrub || timestamp - lastHudMeasure > 250) {
-            lastHudMeasure = timestamp
-            const hudHeight = wrapRef.current?.querySelector<HTMLElement>('.follow-hud')?.offsetHeight ?? 0
-            const mapHeight = map.getContainer().clientHeight
-            hudPadding = Math.min(Math.max(0, mapHeight - 120), hudHeight + 40)
-          }
-          // Changing padding is expensive in MapLibre; only apply it when the
-          // controls actually change size or when the user switches camera.
-          const desiredPadding = camera === 'chase' ? hudPadding : 0
+          // Controls are below the cartography; retain only a small road margin.
+          const desiredPadding = camera === 'chase' ? 40 : 0
           if (!reducedMotion && desiredPadding !== appliedPadding) {
             appliedPadding = desiredPadding
             map.setPadding({ top: 0, bottom: desiredPadding, left: 0, right: 0 })
@@ -1213,37 +1205,7 @@ export default function RouteMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [comparisonSimulationRequest, ready])
 
-  useEffect(() => {
-    const control = (event: Event) => {
-      const detail = (event as CustomEvent<{ step: string; paused: boolean }>).detail
-      if (!detail || detail.step !== presentationStep) return
-      const paused = detail.paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      presentationPaused.current = paused
-      pauseFollow.current?.(paused)
-      mapRef.current?.fire('zeno:pause', { paused })
-    }
-    window.addEventListener('zeno:presentation', control)
-    return () => window.removeEventListener('zeno:presentation', control)
-  }, [presentationStep])
 
-  useEffect(() => {
-    const map = mapRef.current
-    if (!map || !ready || !hasRoute || !['route', 'comparison', 'arrival'].includes(presentationStep ?? '')) return
-    wrapRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
-    stopOrbit()
-    if (presentationStep === 'comparison') {
-      startComparisonSimulation(map)
-      map.fire('zeno:pause', { paused: presentationPaused.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches })
-    } else {
-      setMapMode('3d'); setCamMode('follow')
-      setLayerVisibility(map, true); set3DEnvironment(map, true); setBuildingLayersVisibility(map, true)
-      map.setMaxPitch(85); map.setMaxZoom(20)
-      startFollow(map, presentationStep === 'arrival')
-    }
-    return () => { stopFollow(); stopComparisonSimulation() }
-    // A tour step starts once after its real geometry and style are ready.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [presentationStep, ready, hasRoute])
 
   if (!showMap) {
     return (
@@ -1255,8 +1217,8 @@ export default function RouteMap({
   }
 
   return (
-    <div ref={wrapRef} className={cn("map-wrap border", playback !== "idle" && "map-playing", playback === "follow" && "map-following", className)} onKeyDown={(event) => { if (event.key === "Escape" && playback === "follow") { event.preventDefault(); if (arrivalActive) skipArrival.current?.(); else handleCamModeChange("free") } }}>
-      <div ref={containerRef} className="map" />
+    <div ref={wrapRef} className={cn("map-wrap route-workspace border", playback !== "idle" && "map-playing", playback === "follow" && "map-following")} onKeyDown={(event) => { if (event.key === "Escape" && playback === "follow") { event.preventDefault(); if (arrivalActive) skipArrival.current?.(); else handleCamModeChange("free") } }}>
+      <div ref={containerRef} className={cn("map", className)} />
       <div ref={toolbarRef} className="top-controls">
         <div className="map-toolbar-title"><span>MAPA OPERACIONAL</span><strong>{playback === "comparison" ? "Comparação de percursos" : playback === "follow" ? "Acompanhamento da rota" : "Visão do território"}</strong></div>
         <div className="map-toolbar-actions">

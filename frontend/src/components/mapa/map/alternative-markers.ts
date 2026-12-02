@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl'
+import type maplibregl from 'maplibre-gl'
 import type { RouteMetrics } from '../routes/utils'
 import { alternativeReason } from '../routes/route-context'
 import { formatDistance, formatDuration } from '../../../lib/format'
@@ -9,9 +9,15 @@ export function addAlternativeMarkers(map: maplibregl.Map, alternatives: MapAlte
   const baseline = alternatives.find((entry) => entry.kind === 'standard')?.metrics
   const routeLayers: Record<RouteKind, string[]> = { ai: ['line-2d', 'line-3d'], standard: ['comparison-2d', 'comparison-3d'], critical: ['critical-2d', 'critical-3d'] }
   const emphasize = (kind: RouteKind | null) => {
+    // The map lifecycle effect is cleaned up before this effect on navigation.
+    if (!map.style) return
     for (const entry of alternatives) for (const id of routeLayers[entry.kind]) if (map.getLayer(id)) map.setPaintProperty(id, 'line-opacity', kind && kind !== entry.kind ? 0.22 : 1)
   }
-  const markers = alternatives.filter((entry) => entry.metrics.coords.length > 1).map((entry, index) => {
+  const list = document.createElement('div')
+  list.className = 'route-alternatives'
+  list.setAttribute('role', 'group')
+  list.setAttribute('aria-label', 'Percursos calculados')
+  alternatives.filter((entry) => entry.metrics.coords.length > 1).forEach((entry) => {
     const button = document.createElement('button')
     button.type = 'button'
     button.className = `route-alternative route-alternative--${entry.kind}`
@@ -26,8 +32,8 @@ export function addAlternativeMarkers(map: maplibregl.Map, alternatives: MapAlte
     button.addEventListener('focus', () => emphasize(entry.kind))
     button.addEventListener('blur', () => emphasize(null))
     button.addEventListener('click', (event) => { event.stopPropagation(); choose(entry.kind) })
-    return new maplibregl.Marker({ element: button, anchor: 'bottom', offset: [0, -index * 48] })
-      .setLngLat(entry.metrics.pointAtDist(entry.metrics.totalMeters * 0.5)).addTo(map)
+    list.append(button)
   })
-  return () => { markers.forEach((marker) => marker.remove()); emphasize(null) }
+  map.getContainer().parentElement?.append(list)
+  return () => { list.remove(); emphasize(null) }
 }

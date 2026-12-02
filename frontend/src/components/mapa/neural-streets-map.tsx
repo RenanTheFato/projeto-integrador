@@ -124,14 +124,7 @@ export function NeuralStreetsMap({ data }: { data: EdgeCosts }) {
     return () => cancelAnimationFrame(frame)
   }, [playing, motion.animate, trace.length])
 
-  useEffect(() => {
-    const presentation = (event: Event) => {
-      const detail = (event as CustomEvent<{ step: string; paused: boolean }>).detail
-      if (detail?.step === "ai") setPlaying(!detail.paused)
-    }
-    window.addEventListener("zeno:presentation", presentation)
-    return () => window.removeEventListener("zeno:presentation", presentation)
-  }, [])
+
 
   async function calculate() {
     if (!start || !end) return

@@ -10,7 +10,6 @@ import { lazyWithRetry } from "@/lib/lazy-retry"
 import { CommandPalette } from "@/components/layout/command-palette"
 import { CriticalAlerts } from "@/components/layout/critical-alert"
 import { ActiveOccurrenceIsland } from "@/components/operational/active-occurrence-island"
-import { PresentationTour } from "@/components/operational/presentation-tour"
 
 import Painel from "@/pages/painel"
 
@@ -58,7 +57,6 @@ function Shell() {
           </Suspense>
         </PageLoadBoundary>
       </main>
-      <PresentationTour />
     </div>
   )
 }
