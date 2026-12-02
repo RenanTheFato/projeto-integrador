@@ -247,7 +247,7 @@ export function Select({ options, placeholder, value, onChange, ...props }: {
 /**
  * The column names, so a cell can carry its own on a narrow screen.
  *
- * Below `sm` the table stacks into cards (see `table.css`) and each cell needs
+ * Below `lg` the table stacks into cards (see `table.css`) and each cell needs
  * to say which column it is. Passing that down through context rather than
  * asking every screen to repeat its headers on every cell keeps the eight
  * tables in this system declaring their headers exactly once.

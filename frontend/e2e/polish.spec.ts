@@ -4,7 +4,8 @@ import ExcelJS from "exceljs"
 
 test("theme persists and dialogs trap and restore keyboard focus", async ({ page }) => {
   await page.goto("/viaturas")
-  await page.getByRole("button", { name: "Ativar modo claro" }).click()
+  await page.getByRole("button", { name: "Escolher tema" }).click()
+  await page.getByRole("menuitemradio", { name: "Claro" }).click()
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
   await page.reload()
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light")

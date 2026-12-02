@@ -6,22 +6,23 @@
  * answer is a horizontal scrollbar, which on a touch screen is a column of data
  * nobody discovers.
  *
- * So below the `sm` breakpoint the table stops being a table: each row becomes
+ * So below the `lg` breakpoint the table stops being a table: each row becomes
  * its own bordered card, and each cell becomes a line with its column name on
  * the left and its value on the right. The name comes from `data-label`, which
  * the `Cell` component fills in from the headers its `Table` declared — no
  * screen has to repeat them.
  *
- * Above `sm` none of this applies and the ordinary table comes back.
+ * Above `lg` none of this applies and the ordinary table comes back.
  */
 
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   .stack-table,
   .stack-table tbody,
   .stack-table tr,
   .stack-table td {
     display: block;
     width: 100%;
+    min-width: 0;
   }
 
   /* The header row is where the column names live, and every cell now carries
@@ -47,7 +48,11 @@
     border: 0;
     border-bottom: 1px solid var(--color-line);
     text-align: right;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
   }
+
+  .stack-table td > * { min-width:0; max-width:100%; }
 
   .stack-table td:last-child {
     border-bottom: 0;

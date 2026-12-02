@@ -112,7 +112,7 @@
 :root[data-theme="light"] {
   --app-color-scheme: light;
   --color-canvas: #eaf0f4;
-  --color-surface: #f8fafb;
+  --color-surface: #f2f5f7;
   --color-surface-muted: #e3eaf0;
   --color-line: #c5d1db;
   --color-line-strong: #8194a5;
@@ -139,13 +139,41 @@
   --color-mute-soft: #e3eaf0;
 }
 
+:root[data-theme="graphite"] {
+  --color-canvas: #17191c;
+  --color-surface: #202327;
+  --color-surface-muted: #292d32;
+  --color-line: #3c4249;
+  --color-line-strong: #68737f;
+  --color-ink: #e6eaee;
+  --color-ink-muted: #b3bec8;
+  --color-ink-soft: #a4b1bd;
+  --color-chrome: #191c20;
+  --color-chrome-soft: #292e34;
+  --color-chrome-line: #414951;
+  --color-accent: #8fc4e2;
+  --color-accent-strong: #c0e2f4;
+  --color-accent-soft: #293b47;
+  --color-mute-soft: #2d3238;
+}
+
+.theme-menu { z-index:80; width:230px; max-width:calc(100vw - 24px); padding:6px; border:1px solid var(--color-line-strong); background:var(--color-surface); color:var(--color-ink); box-shadow:0 8px 24px #0003; }
+.theme-menu-label { padding:8px; color:var(--color-ink-muted); font-size:11px; font-weight:600; }
+.theme-menu-item { display:flex; align-items:center; gap:12px; padding:10px; cursor:pointer; outline:none; }
+.theme-menu-item > span:first-of-type { flex:1; }
+.theme-menu-item strong, .theme-menu-item small { display:block; }
+.theme-menu-item strong { font-size:13px; }
+.theme-menu-item small { font-size:11px; color:var(--color-ink-muted); }
+.theme-menu-item[data-highlighted] { background:var(--color-accent-soft); outline:2px solid var(--color-accent); outline-offset:-2px; }
+.theme-menu-item[data-state=checked] { color:var(--color-accent); }
+
 /* Chrome stays dark in both themes; its focus remains legible. */
 .bg-chrome {
   --color-accent: #68b9e8;
   --color-accent-strong: #a3d7f4;
   --color-accent-soft: #1b3142;
 }
-.zeno-page { animation: workspace-enter 180ms ease-out both; }
+.zeno-page { animation: workspace-enter 180ms ease-out; min-width:0; }
 .zeno-dialog { animation: dialog-enter 160ms cubic-bezier(.2,.8,.2,1) both; }
 .zeno-popover { animation: dialog-enter 120ms ease-out both; }
 .zeno-backdrop { animation: backdrop-enter 120ms ease-out both; }
@@ -161,6 +189,17 @@
 .zeno-panel { min-width: 0; }
 .zeno-panel-header { min-height: 47px; }
 .zeno-panel-body { min-width: 0; }
+.zeno-panel-body > *, .zeno-page > * { min-width:0; }
+.zeno-panel-header h2 { overflow-wrap:anywhere; }
+input, select, textarea { max-width:100%; }
+
+@media (max-width: 767px) {
+  .zeno-panel-body { padding:12px; }
+  .zeno-panel-header { padding-inline:12px; }
+  .zeno-page { overflow-wrap:anywhere; }
+  .zeno-page input:not([type=checkbox]):not([type=radio]), .zeno-page textarea,
+  .zeno-page select { font-size:16px; }
+}
 .zeno-panel-header svg { width: 17px; height: 17px; }
 
 .operation-map-panel > .zeno-panel-body { padding: 0; gap: 0; }
