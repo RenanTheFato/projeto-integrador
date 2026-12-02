@@ -1,11 +1,11 @@
-﻿import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react"
+﻿import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { ArrowRight, Pause, Play } from "lucide-react"
 import type { EdgeCosts } from "@/api/types"
 import { useVisualMotion } from "@/hooks/use-visual-motion"
 import { localStreetGraph } from "./coverage-ai-policy"
 import "./neural-explanation.css"
 
-const BrainScene = lazy(() => import("./neural-brain-scene"))
+
 const STAGES = [
   { tag: "ENTRADA", title: "A cidade vira informação", short: "Grafo", description: "Cruzamentos são nós. Ruas são conexões com atributos próprios. Essa estrutura permite ao modelo considerar a via e o lugar que ela ocupa na cidade." },
   { tag: "GAT · CAMADA 1", title: "O entorno imediato importa", short: "Vizinhos", description: "A primeira camada de atenção combina as informações dos cruzamentos vizinhos. Cada conexão participa com um peso aprendido pelo modelo." },
@@ -42,24 +42,27 @@ export function NeuralExplanation({ data }: { data: EdgeCosts }) {
     return () => window.clearTimeout(timer)
   }, [playing, motion.animate, inView, step])
 
-  useEffect(() => {
-    const presentation = (event: Event) => {
-      const detail = (event as CustomEvent<{ step: string; paused: boolean }>).detail
-      if (detail?.step !== "ai") return
-      setPlaying(!detail.paused)
-      if (!detail.paused) setStep(0)
-    }
-    window.addEventListener("zeno:presentation", presentation)
-    return () => window.removeEventListener("zeno:presentation", presentation)
-  }, [])
+
 
   return <div ref={host} className="neural-explainer">
-    <div className="neural-specimen">
-      <div className="neural-specimen-heading"><span>INTELIGÊNCIA APLICADA</span><span>GAT → MLP</span></div>
-      <Suspense fallback={<div className="neural-brain-placeholder">Preparando modelo 3D…</div>}>
-        {inView && <BrainScene active={motion.visible && inView} animate={playing && motion.animate && inView} stage={step} />}
-      </Suspense>
-      <div className="neural-specimen-caption"><span>Da cidade à decisão.</span><span>MODELO ILUSTRATIVO</span></div>
+    <div className="neural-flow" data-playing={playing && motion.animate && inView}>
+      <div className="neural-flow-heading"><span>FLUXO DE INFORMAÇÃO</span><span>GAT → MLP</span></div>
+      <svg viewBox="0 0 400 240" role="img" aria-label="Conexões entre dados de entrada, duas camadas de atenção e custo previsto">
+        <title>Entrada → atenção aos vizinhos → contexto → previsão</title>
+        {[0, 1, 2].flatMap(layer => [0, 1, 2].flatMap(from => [0, 1, 2].map(to =>
+          <path key={`${layer}-${from}-${to}`} className="neural-connection" data-active={layer < step}
+            d={`M ${42 + layer * 105} ${65 + from * 50} C ${88 + layer * 105} ${65 + from * 50}, ${100 + layer * 105} ${65 + to * 50}, ${147 + layer * 105} ${65 + to * 50}`} />
+        )))}
+        {["Dados", "Vizinhos", "Contexto", "Custo"].map((label, layer) => <g key={label} data-active={layer <= step} className="neural-layer">
+          {[0, 1, 2].map(row => <g key={row}><circle cx={42 + layer * 105} cy={65 + row * 50} r="9" />
+            {layer === step && <circle className="neural-signal" cx={42 + layer * 105} cy={65 + row * 50} r="15" />}</g>)}
+          <text x={42 + layer * 105} y="208" textAnchor="middle">{label}</text>
+        </g>)}
+        {playing && motion.animate && inView && step < 3 && [0, 1, 2].map(row =>
+          <circle key={`${step}-${row}`} className="neural-packet" cx={42 + step * 105} cy={65 + row * 50} r="3" style={{ animationDelay: `${row * .3}s` }} />
+        )}
+      </svg>
+      <div className="neural-flow-summary"><span>{stage.tag}</span><strong>{chosen?.street ?? "Atributos das vias"}</strong><p>{step === 3 && chosen?.cost != null ? `Custo retornado: ${chosen.cost.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} segundos neste trecho.` : "Ruas e cruzamentos conectados alimentam as camadas de atenção."}</p></div>
     </div>
     <div className="neural-stage-navigation" aria-label="Etapas do modelo">
       {STAGES.map((item, index) => <button key={item.tag} type="button" aria-pressed={step === index} aria-controls={`${id}-stage`} onClick={() => { setStep(index); setPlaying(false) }}>
@@ -83,7 +86,7 @@ export function NeuralExplanation({ data }: { data: EdgeCosts }) {
       <button type="button" className="neural-play" disabled={motion.reduced} onClick={() => { if (step === 3) setStep(0); setPlaying(value => !value) }}>
         {playing && !motion.reduced ? <Pause size={14} /> : <Play size={14} />}{playing && !motion.reduced ? "Pausar sequência" : "Ver sequência"}
       </button>
-      <p>O cérebro é uma metáfora visual. Não representa ativações reais nem regiões usadas pela IA.{motion.reduced && " Movimento reduzido ativo; selecione as etapas manualmente."}</p>
+      <p>As conexões ilustram o fluxo do modelo; não representam ativações reais. Os custos e pesos exibidos vêm da API.{motion.reduced && " Movimento reduzido ativo; selecione as etapas manualmente."}</p>
     </div>
   </div>
 }

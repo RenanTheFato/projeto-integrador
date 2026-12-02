@@ -1,15 +1,22 @@
 ﻿.neural-explainer { min-width:0; color:var(--color-ink); }
-.neural-specimen { position:relative; height:282px; overflow:hidden; background:#15232c; color:#d9e5e9; }
-.neural-specimen-heading,.neural-specimen-caption { position:absolute; left:18px; right:18px; display:flex; justify-content:space-between; gap:12px; z-index:1; pointer-events:none; }
-.neural-specimen-heading { top:15px; font-size:9px; letter-spacing:.13em; color:#a8bdc7; }
-.neural-specimen-caption { bottom:15px; align-items:baseline; }
-.neural-specimen-caption>span:first-child { font-size:16px; font-weight:500; letter-spacing:-.03em; }
-.neural-specimen-caption>span:last-child { font-size:8px; letter-spacing:.1em; color:#a8bdc7; }
-.neural-brain-view { position:absolute; inset:28px 0 38px; }
-.neural-brain-view canvas { display:block; width:100%; height:100%; cursor:grab; touch-action:pan-y; }
-.neural-brain-view canvas:active { cursor:grabbing; }
-.neural-brain-help { position:absolute; right:10px; top:5px; color:#a8bdc7; font-size:9px; pointer-events:none; }
-.neural-brain-placeholder { height:100%; display:grid; place-content:center; font-size:12px; color:#a8bdc7; }
+/* Fluxo esquemático; custos e atenção permanecem nos indicadores reais. */
+.neural-flow { padding:16px; border:1px solid var(--color-line); background:var(--color-canvas); }
+.neural-flow-heading { display:flex; justify-content:space-between; gap:12px; font-size:10px; letter-spacing:.1em; color:var(--color-ink-muted); }
+.neural-flow svg { display:block; width:100%; height:auto; }
+.neural-connection { fill:none; stroke:var(--color-line-strong); stroke-width:1; opacity:.5; }
+.neural-connection[data-active=true] { stroke:var(--color-accent); opacity:.85; }
+.neural-layer circle { fill:var(--color-surface); stroke:var(--color-line-strong); stroke-width:2; }
+.neural-layer[data-active=true] circle { fill:var(--color-accent-soft); stroke:var(--color-accent); }
+.neural-layer text { fill:var(--color-ink-muted); font-size:12px; }
+.neural-layer .neural-signal { fill:none; opacity:.45; transform-box:fill-box; transform-origin:center; }
+.neural-flow[data-playing=true] .neural-signal { animation:neural-signal 1.6s ease-out infinite; }
+@keyframes neural-signal { from { transform:scale(.6); opacity:.8; } to { transform:scale(1.5); opacity:0; } }
+.neural-packet { fill:var(--color-accent-strong); opacity:0; animation:neural-transfer 2s ease-in-out infinite; }
+@keyframes neural-transfer { 0% { transform:translateX(0); opacity:0; } 15%,80% { opacity:1; } 100% { transform:translateX(105px); opacity:0; } }
+.neural-flow-summary { border-top:1px solid var(--color-line); padding-top:12px; }
+.neural-flow-summary span { font-size:10px; color:var(--color-accent); }
+.neural-flow-summary strong { display:block; margin-top:4px; font-size:14px; overflow-wrap:anywhere; }
+.neural-flow-summary p { font-size:12px; color:var(--color-ink-muted); margin-top:4px; }
 .neural-stage-navigation { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--color-line); }
 .neural-stage-navigation button { position:relative; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px; min-height:53px; padding:9px 3px; color:var(--color-ink-muted); font-size:11px; cursor:pointer; border-bottom:2px solid transparent; }
 .neural-stage-navigation button[aria-pressed=true] { color:var(--color-ink); background:var(--color-surface-muted); border-bottom-color:var(--color-accent); }
@@ -33,5 +40,3 @@
 .neural-play:disabled { opacity:.55; cursor:default; }
 .neural-explanation-footer p { margin-top:5px; font-size:10px; line-height:1.6; color:var(--color-ink-muted); }
 .neural-explainer :focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
-.neural-brain-view canvas:focus-visible { outline-color:#b6d8e7; outline-offset:-4px; }
-@media(max-width:480px) { .neural-specimen { height:250px; } .neural-specimen-heading,.neural-specimen-caption { left:12px; right:12px; } .neural-specimen-caption>span:first-child { font-size:15px; } .neural-stage-navigation button { font-size:10px; } .neural-stage-number { width:100%; } .neural-prediction>strong { font-size:20px; } }

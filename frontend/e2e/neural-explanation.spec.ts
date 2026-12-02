@@ -1,6 +1,6 @@
 ﻿import { test, expect } from '@playwright/test'
 
-test('brain explanation keeps real costs and accessible manual stages', async ({ page }) => {
+test('information flow keeps real costs and accessible manual stages', async ({ page }, info) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -10,19 +10,16 @@ test('brain explanation keeps real costs and accessible manual stages', async ({
   const explanation = page.locator('.neural-explainer')
   await expect(explanation).toBeVisible({ timeout: 60_000 })
   await explanation.scrollIntoViewIfNeeded()
-  await expect(explanation.locator('.neural-brain-help')).toBeVisible()
-  const canvas = explanation.locator('canvas')
-  await expect(canvas).toHaveAttribute('tabindex', '0')
-  await canvas.focus()
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('Home')
+  await expect(explanation.getByRole('img', { name: 'Conexões entre dados de entrada, duas camadas de atenção e custo previsto' })).toBeVisible()
+  await expect(explanation.locator('canvas')).toHaveCount(0)
   await explanation.getByRole('button', { name: '02 Vizinhos' }).click()
   await expect(explanation.getByRole('heading', { name: 'O entorno imediato importa' })).toBeVisible()
   await expect(explanation.locator('.neural-attention')).toBeVisible()
   await explanation.getByRole('button', { name: '04 Previsão' }).click()
   await expect(explanation.getByRole('heading', { name: 'Um custo para cada trecho' })).toBeVisible()
   await expect(explanation.locator('.neural-prediction strong')).not.toBeEmpty()
-  await expect(explanation).toContainText('Não representa ativações reais')
+  await expect(explanation).toContainText('não representam ativações reais')
+  await explanation.screenshot({ path: info.outputPath('information-flow.png') })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   expect(errors).toEqual([])
 })
